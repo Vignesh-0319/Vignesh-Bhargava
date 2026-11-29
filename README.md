@@ -23,6 +23,8 @@ Open http://localhost:4317. No build step or backend is required. All visual ass
 
 ## Deployment
 
+Live portfolio on Vercel: [vigneshbhargava.cv](https://vigneshbhargava.cv).
+
 The `.openai/hosting.json` manifest points to `dist`. For GitHub Pages, publish the contents of `dist` at the repository root. Relative links support subdirectory hosting.
 
 ## Third-party assets
