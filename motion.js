@@ -9,6 +9,7 @@ window.portfolioMotion = (() => {
  const views = Array.from(document.querySelectorAll('.view'));
  let cardObserver, activeView;
  let particleFrame = 0, width = 0, height = 0, frameTime = 0;
+ let cursor = null;
  let dust = [];
 
  // Preserve the original heading and its line structure for assistive technology.
@@ -76,7 +77,7 @@ window.portfolioMotion = (() => {
   activeView = view;
   flare.classList.remove('is-sweeping');
   if (!reduced.matches) {
-   // Restart the reveal even when the film returns to the same view.
+   // Flush the previous animation so this reveal starts from the beginning.
    void view.offsetWidth;
    view.classList.add('motion-entrance');
    if (!initial && sweep) flare.classList.add('is-sweeping');
@@ -92,12 +93,14 @@ window.portfolioMotion = (() => {
   canvas.width = Math.round(width * ratio);
   canvas.height = Math.round(height * ratio);
   ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-  const count = Math.min(120, Math.max(30, Math.round(width * height / 10200)));
+  const count = Math.min(135, Math.max(34, Math.round(width * height / 9400)));
   dust = Array.from({ length: count }, () => ({
    x: Math.random() * width,
    y: Math.random() * height,
-   size: .33 + Math.random() * .83,
+   size: .42 + Math.random() * 1.02,
    drift: 2 + Math.random() * 8,
+   offsetX: 0,
+   offsetY: 0,
    phase: Math.random() * Math.PI * 2,
    warmth: Math.random() > .5,
   }));
@@ -109,16 +112,32 @@ window.portfolioMotion = (() => {
   if (elapsed < 33) return;
   frameTime = now;
   const delta = Math.min(elapsed / 1000, .065);
+  const follow = 1 - Math.exp(-9 * delta);
+  const reach = 155;
   ctx.clearRect(0, 0, width, height);
   for (const speck of dust) {
    speck.y -= speck.drift * delta;
    speck.x += speck.drift * delta * .48;
    if (speck.y < -3) speck.y = height + 3;
    if (speck.x > width + 3) speck.x = -3;
-   ctx.globalAlpha = .16 + .32 * (.5 + Math.sin(now * .001 + speck.phase) * .5);
+   let pushX = 0, pushY = 0, influence = 0;
+   if (cursor) {
+    const dx = speck.x - cursor.x;
+    const dy = speck.y - cursor.y;
+    const distance = Math.hypot(dx, dy);
+    if (distance < reach) {
+     influence = (1 - distance / reach) ** 2;
+     const push = 66 * influence / Math.max(10, distance);
+     pushX = dx * push;
+     pushY = dy * push;
+    }
+   }
+   speck.offsetX += (pushX - speck.offsetX) * follow;
+   speck.offsetY += (pushY - speck.offsetY) * follow;
+   ctx.globalAlpha = .24 + .35 * (.5 + Math.sin(now * .001 + speck.phase) * .5) + influence * .32;
    ctx.fillStyle = speck.warmth ? '#ffdbc9' : '#dabadd';
    ctx.beginPath();
-   ctx.arc(speck.x, speck.y, speck.size, 0, Math.PI * 2);
+   ctx.arc(speck.x + speck.offsetX, speck.y + speck.offsetY, speck.size * (1 + .35 * influence), 0, Math.PI * 2);
    ctx.fill();
   }
   ctx.globalAlpha = 1;
@@ -145,7 +164,9 @@ window.portfolioMotion = (() => {
  let lastCard;
  let pointerEvent;
  document.addEventListener('pointermove', event => {
-  if (!finePointer.matches || reduced.matches || event.pointerType !== 'mouse') return;
+  if (reduced.matches || event.pointerType === 'touch') return;
+  cursor = { x: event.clientX, y: event.clientY };
+  if (!finePointer.matches || event.pointerType !== 'mouse') return;
   pointerEvent = event;
   if (pointerFrame) return;
   pointerFrame = requestAnimationFrame(() => {
@@ -165,6 +186,8 @@ window.portfolioMotion = (() => {
    card.style.setProperty('--glint-y', (clientY - bounds.top) / bounds.height * 100 + '%');
   });
  }, { passive: true });
+ document.addEventListener('pointerout', event => { if (!event.relatedTarget) cursor = null; });
+ window.addEventListener('blur', () => { cursor = null; });
 
  return { enter, revealCards, reduced };
 })();

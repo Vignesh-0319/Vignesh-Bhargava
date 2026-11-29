@@ -25,7 +25,7 @@ body.in-page .world-light {
     radial-gradient(ellipse at 42% 65%, #a65e3927, transparent 55%);
 }
 
-#atmosphere { opacity: .66; }
+#atmosphere { opacity: .8; }
 body:not(.in-page) .world-image { filter: contrast(1.025); }
 
 .hero-copy h1,
