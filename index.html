@@ -14,7 +14,8 @@
   <link rel="preload" href="assets/portrait-reveal.jpg" as="image" fetchpriority="high">
   <link rel="stylesheet" href="assets/fonts.css">
   <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="polish.css">
+  <link rel="stylesheet" href="motion.css">
+  <script defer src="motion.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
@@ -22,7 +23,10 @@
   <div class="world" aria-hidden="true">
     <img class="world-image" src="assets/portrait-reveal.jpg" alt="" fetchpriority="high" width="1586" height="990">
     <div class="world-shade"></div>
+    <div class="world-light"></div>
+    <canvas id="atmosphere"></canvas>
   </div>
+  <div class="page-flare" aria-hidden="true"></div>
   <header class="header">
     <a href="#home" class="brand" aria-label="Vignesh Bhargava home"><span class="brand-mark">VB<span>.</span></span><span class="brand-caption">VIGNESH<br>BHARGAVA</span></a>
     <div class="header-right"><span class="availability"><span class="status-dot"></span> OPEN TO OPPORTUNITIES</span><a class="resume-link" href="assets/Vignesh_Bhargava_Resume.pdf" target="_blank" rel="noopener">Résumé <span aria-hidden="true">↗</span></a></div>
@@ -36,6 +40,7 @@
         <a class="hero-cta" href="#projects">Explore my work <span aria-hidden="true">↗</span></a>
       </div>
       <div class="hero-aside"><span class="mono">BASED IN INDIA</span><span class="local-time" id="local-time"></span></div>
+      <div class="scene-controls"><button id="sound-toggle" class="text-button" aria-pressed="false"><span class="sound-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span id="sound-label">Sound off</span></button></div>
       <p class="home-caption">CURIOUS BY NATURE. <span>DEVELOPER BY CHOICE.</span></p>
     </section>
     <section id="projects-view" class="page-view view" hidden aria-labelledby="projects-title">

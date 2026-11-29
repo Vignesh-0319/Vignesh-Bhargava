@@ -42,6 +42,7 @@ document.querySelectorAll('[data-project-filter]').forEach(button => {
    filter.setAttribute('aria-pressed', String(filter === button));
   });
   renderProjects(button.dataset.projectFilter);
+  window.portfolioMotion.revealCards($('#projects-view'));
  });
 });
 renderProjects();
@@ -59,9 +60,11 @@ function route() {
  const [raw,id]=location.hash.slice(1).split('/');
  const page=['projects','certificates','about','contact'].includes(raw)?raw:'home';
  if (currentRoute !== page) {
+  const initial = !currentRoute;
   const view = $('#'+page+'-view');
   document.querySelectorAll('.view').forEach(panel => { panel.hidden = panel !== view; });
   document.body.classList.toggle('in-page', page !== 'home');
+  document.body.dataset.page = page;
   document.querySelectorAll('.dock a').forEach(link => {
    const active = link.hash === '#'+page;
    link.classList.toggle('active', active);
@@ -73,6 +76,7 @@ function route() {
   document.title = page === 'home'
    ? 'Vignesh Bhargava — iOS & Backend Developer'
    : page[0].toUpperCase()+page.slice(1)+' — Vignesh Bhargava';
+  window.portfolioMotion.enter(view, { initial, flare: !id });
  }
 
  const p=page==='projects'&&projects.find(x=>x.id===id);if(p){$('#case-category').textContent=p.label;$('#case-content').innerHTML=`<div class="case-hero">${art(p.id)}</div><div class="case-body"><h2 id="case-title">${p.name}<span>↗</span></h2><p class="case-subtitle">${p.summary}</p><div class="case-stack">${p.stack.map(t=>'<span>'+t+'</span>').join('')}</div><div class="case-details"><div><h3>The idea</h3><p>${p.problem}</p></div><div><h3>What I built</h3><p>${p.implementation}</p></div><div><h3>What I learned</h3><p>${p.learning}</p></div></div><div class="case-links"><a class="button" href="${p.url}" target="_blank" rel="noopener">${p.category==='design'?'Open prototype':'Explore the code'} ↗</a>${p.demo?`<a class="button outline" href="${p.demo}" target="_blank" rel="noopener">Watch demo ↗</a>`:''}</div><p class="case-note">${p.status}</p></div>`;showDialog($('#case-dialog'))}else if($('#case-dialog').open)closeDialog($('#case-dialog'));if($('#credential-dialog').open)closeDialog($('#credential-dialog'));
@@ -82,5 +86,7 @@ document.addEventListener('keydown',e=>{if(e.key==='/'&&currentRoute==='certific
 let toastTimer;function toast(t){$('#toast').textContent=t;$('#toast').classList.add('visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').classList.remove('visible'),2600)}
 $('#copy-email').addEventListener('click',async()=>{try{await navigator.clipboard.writeText('bhargava.vignesh@gmail.com');toast('Email address copied.')}catch{toast('Email: bhargava.vignesh@gmail.com')}});
 function clock(){$('#local-time').textContent=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date())+' IST'}clock();setInterval(clock,30000);
+let audioContext,soundOn=false;function sound(freq=90,duration=.25){if(!soundOn)return;audioContext??=new(window.AudioContext||window.webkitAudioContext)();audioContext.resume();const o=audioContext.createOscillator(),g=audioContext.createGain();o.type='sine';o.frequency.setValueAtTime(freq,audioContext.currentTime);o.frequency.exponentialRampToValueAtTime(freq*.6,audioContext.currentTime+duration);g.gain.setValueAtTime(.045,audioContext.currentTime);g.gain.exponentialRampToValueAtTime(.0001,audioContext.currentTime+duration);o.connect(g);g.connect(audioContext.destination);o.start();o.stop(audioContext.currentTime+duration)}
+$('#sound-toggle').addEventListener('click',()=>{soundOn=!soundOn;$('#sound-toggle').setAttribute('aria-pressed',soundOn);$('#sound-label').textContent=soundOn?'Sound on':'Sound off';sound(230)});document.querySelector('.dock').addEventListener('click',()=>sound(180,.14));
 
 route();
