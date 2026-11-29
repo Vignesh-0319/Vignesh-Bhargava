@@ -86,7 +86,35 @@ document.addEventListener('keydown',e=>{if(e.key==='/'&&currentRoute==='certific
 let toastTimer;function toast(t){$('#toast').textContent=t;$('#toast').classList.add('visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').classList.remove('visible'),2600)}
 $('#copy-email').addEventListener('click',async()=>{try{await navigator.clipboard.writeText('bhargava.vignesh@gmail.com');toast('Email address copied.')}catch{toast('Email: bhargava.vignesh@gmail.com')}});
 function clock(){$('#local-time').textContent=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date())+' IST'}clock();setInterval(clock,30000);
-let audioContext,soundOn=false;function sound(freq=90,duration=.25){if(!soundOn)return;audioContext??=new(window.AudioContext||window.webkitAudioContext)();audioContext.resume();const o=audioContext.createOscillator(),g=audioContext.createGain();o.type='sine';o.frequency.setValueAtTime(freq,audioContext.currentTime);o.frequency.exponentialRampToValueAtTime(freq*.6,audioContext.currentTime+duration);g.gain.setValueAtTime(.045,audioContext.currentTime);g.gain.exponentialRampToValueAtTime(.0001,audioContext.currentTime+duration);o.connect(g);g.connect(audioContext.destination);o.start();o.stop(audioContext.currentTime+duration)}
-$('#sound-toggle').addEventListener('click',()=>{soundOn=!soundOn;$('#sound-toggle').setAttribute('aria-pressed',soundOn);$('#sound-label').textContent=soundOn?'Sound on':'Sound off';sound(230)});document.querySelector('.dock').addEventListener('click',()=>sound(180,.14));
+const AudioContextType = window.AudioContext || window.webkitAudioContext;
+let navigationAudio;
+
+async function playNavigationSound() {
+ if (!AudioContextType) return;
+ try {
+  navigationAudio ??= new AudioContextType();
+  if (navigationAudio.state !== 'running') await navigationAudio.resume();
+
+  const start = navigationAudio.currentTime;
+  const end = start + .14;
+  const oscillator = navigationAudio.createOscillator();
+  const gain = navigationAudio.createGain();
+  oscillator.type = 'sine';
+  oscillator.frequency.setValueAtTime(180, start);
+  oscillator.frequency.exponentialRampToValueAtTime(108, end);
+  gain.gain.setValueAtTime(.045, start);
+  gain.gain.exponentialRampToValueAtTime(.0001, end);
+  oscillator.connect(gain);
+  gain.connect(navigationAudio.destination);
+  oscillator.start(start);
+  oscillator.stop(end);
+ } catch {
+  // Navigation still works when a browser or device denies audio.
+ }
+}
+
+document.querySelector('.dock').addEventListener('click', event => {
+ if (event.target.closest('a')) void playNavigationSound();
+});
 
 route();
