@@ -72,6 +72,12 @@ body:not(.in-page) .world-image { filter: contrast(1.025); }
   transform-origin: 50% 85%;
 }
 
+/* Give italic serif strokes room to extend beyond their advance width. */
+:is(.hero-copy h1 > span:last-child, .page-title em, .contact-top > h1 em) .motion-glyph {
+  padding-inline: .16em;
+  margin-inline: -.16em;
+}
+
 @supports ((-webkit-background-clip: text) or (background-clip: text)) {
   .motion-glyph {
     --shine: linear-gradient(112deg, #f3dfd7 5%, #fffaf3 27%, #fffdf8 42%, #ffe0c9 48%, #fffefb 51%, #fffaf3 60%, #ecd3c7 94%);
