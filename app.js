@@ -1,5 +1,4 @@
 const $ = s => document.querySelector(s);
-const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const github = 'https://github.com/Vignesh-0319/';
 const linkedin = 'https://www.linkedin.com/in/vignesh-bhargava2006/';
 const projects = [
@@ -35,7 +34,17 @@ function art(id){
 function renderProjects(filter='all'){
  $('#projects-grid').innerHTML=projects.filter(p=>filter==='all'||p.category===filter).map((p,i)=>`<article class="project-card ${['swiftride','plantnotes'].includes(p.id)?'featured':''}"><a href="#projects/${p.id}" class="project-open" aria-label="Explore ${p.name} case study">${art(p.id)}<div class="project-info"><div><p class="project-category">${p.label}</p><h2>${p.name}<span>↗</span></h2><p>${p.tagline}</p></div><span class="project-index">0${projects.indexOf(p)+1}</span></div></a></article>`).join('');
 }
-document.querySelectorAll('[data-project-filter]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-project-filter]').forEach(x=>{x.classList.toggle('active',x===b);x.setAttribute('aria-pressed',x===b)});renderProjects(b.dataset.projectFilter)}));
+document.querySelectorAll('[data-project-filter]').forEach(button => {
+ button.addEventListener('click', () => {
+  if (button.getAttribute('aria-pressed') === 'true') return;
+  document.querySelectorAll('[data-project-filter]').forEach(filter => {
+   filter.classList.toggle('active', filter === button);
+   filter.setAttribute('aria-pressed', String(filter === button));
+  });
+  renderProjects(button.dataset.projectFilter);
+  window.portfolioMotion.revealCards($('#projects-view'));
+ });
+});
 renderProjects();
 $('#featured-certificates').innerHTML=certs.filter(c=>c.featured).map(c=>`<article class="featured-cert"><span class="oracle-word">ORACLE</span><span class="cert-ghost" aria-hidden="true">O</span><p class="mono">CERTIFIED PROFESSIONAL / ${c.year}</p><h2>${c.id==='oracle-dev'?'Cloud Developer':'Cloud DevOps'}<br><span>Professional.</span></h2><p>Oracle Cloud Infrastructure</p><button data-cert="${c.id}">View credential <span>↗</span></button></article>`).join('');
 for(const issuer of [...new Set(certs.map(c=>c.issuer))].sort()){$('#certificate-issuer').add(new Option(issuer,issuer))}
@@ -47,7 +56,29 @@ function closeDialog(dialog){dialog.close();document.body.style.overflow='';open
 document.addEventListener('click',e=>{const c=e.target.closest('[data-cert]');if(c){const item=certs.find(x=>x.id===c.dataset.cert);$('#credential-content').innerHTML=`${item.image?`<img class="credential-preview" src="assets/${item.image}" alt="${item.title} certificate" loading="lazy">`:""}<span class="issuer-icon" style="--color:${item.color}">${item.initial}</span><p class="eyebrow">${item.issuer} / ${item.year}</p><h2 id="credential-title">${item.title}</h2><p>${item.topic}</p>${item.note?`<p class="credential-note">${item.note}</p>`:''}${item.credential?`<p class="credential-note">Credential ID: ${item.credential}</p>`:''}<div class="case-links">${item.file?`<a class="button" href="assets/${item.file}" target="_blank" rel="noopener">Open certificate PDF ↗</a>`:`<a class="button outline" href="${linkedin}details/certifications/" target="_blank" rel="noopener">View LinkedIn credentials ↗</a>`}</div>${!item.file?'<p class="case-note">Listed in my learning archive. A certificate file is not hosted here.</p>':''}`;showDialog($('#credential-dialog'))}if(e.target.closest('[data-close-dialog]')){const d=e.target.closest('dialog');if(d.id==='case-dialog')location.hash='projects';else closeDialog(d)}});
 document.querySelectorAll('dialog').forEach(d=>{d.addEventListener('cancel',e=>{if(d.id==='case-dialog'){e.preventDefault();location.hash='projects'}else document.body.style.overflow=''});d.addEventListener('click',e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom){if(d.id==='case-dialog')location.hash='projects';else closeDialog(d)}}})});
 let currentRoute='';
-function route(){const [raw,id]=location.hash.slice(1).split('/');const page=['projects','certificates','about','contact'].includes(raw)?raw:'home';if(currentRoute!==page){document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!==page+'-view');document.body.classList.toggle('in-page',page!=='home');document.querySelectorAll('.dock a').forEach(a=>{const active=a.hash==='#'+page;a.classList.toggle('active',active);if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});scrollTo(0,0);currentRoute=page;document.title=(page==='home'?'Vignesh Bhargava — iOS & Backend Developer':page[0].toUpperCase()+page.slice(1)+' — Vignesh Bhargava');if(page!=='home')stopIntro()}
+function route() {
+ const [raw,id]=location.hash.slice(1).split('/');
+ const page=['projects','certificates','about','contact'].includes(raw)?raw:'home';
+ if (currentRoute !== page) {
+  const initial = !currentRoute;
+  const view = $('#'+page+'-view');
+  document.querySelectorAll('.view').forEach(panel => { panel.hidden = panel !== view; });
+  document.body.classList.toggle('in-page', page !== 'home');
+  document.body.dataset.page = page;
+  document.querySelectorAll('.dock a').forEach(link => {
+   const active = link.hash === '#'+page;
+   link.classList.toggle('active', active);
+   if (active) link.setAttribute('aria-current','page');
+   else link.removeAttribute('aria-current');
+  });
+  window.scrollTo({ top: 0, behavior: 'instant' });
+  currentRoute = page;
+  document.title = page === 'home'
+   ? 'Vignesh Bhargava — iOS & Backend Developer'
+   : page[0].toUpperCase()+page.slice(1)+' — Vignesh Bhargava';
+  window.portfolioMotion.enter(view, { initial, flare: !id });
+ }
+
  const p=page==='projects'&&projects.find(x=>x.id===id);if(p){$('#case-category').textContent=p.label;$('#case-content').innerHTML=`<div class="case-hero">${art(p.id)}</div><div class="case-body"><h2 id="case-title">${p.name}<span>↗</span></h2><p class="case-subtitle">${p.summary}</p><div class="case-stack">${p.stack.map(t=>'<span>'+t+'</span>').join('')}</div><div class="case-details"><div><h3>The idea</h3><p>${p.problem}</p></div><div><h3>What I built</h3><p>${p.implementation}</p></div><div><h3>What I learned</h3><p>${p.learning}</p></div></div><div class="case-links"><a class="button" href="${p.url}" target="_blank" rel="noopener">${p.category==='design'?'Open prototype':'Explore the code'} ↗</a>${p.demo?`<a class="button outline" href="${p.demo}" target="_blank" rel="noopener">Watch demo ↗</a>`:''}</div><p class="case-note">${p.status}</p></div>`;showDialog($('#case-dialog'))}else if($('#case-dialog').open)closeDialog($('#case-dialog'));if($('#credential-dialog').open)closeDialog($('#credential-dialog'));
 }
 window.addEventListener('hashchange',route);
@@ -56,10 +87,6 @@ let toastTimer;function toast(t){$('#toast').textContent=t;$('#toast').classList
 $('#copy-email').addEventListener('click',async()=>{try{await navigator.clipboard.writeText('bhargava.vignesh@gmail.com');toast('Email address copied.')}catch{toast('Email: bhargava.vignesh@gmail.com')}});
 function clock(){$('#local-time').textContent=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date())+' IST'}clock();setInterval(clock,30000);
 let audioContext,soundOn=false;function sound(freq=90,duration=.25){if(!soundOn)return;audioContext??=new(window.AudioContext||window.webkitAudioContext)();audioContext.resume();const o=audioContext.createOscillator(),g=audioContext.createGain();o.type='sine';o.frequency.setValueAtTime(freq,audioContext.currentTime);o.frequency.exponentialRampToValueAtTime(freq*.6,audioContext.currentTime+duration);g.gain.setValueAtTime(.045,audioContext.currentTime);g.gain.exponentialRampToValueAtTime(.0001,audioContext.currentTime+duration);o.connect(g);g.connect(audioContext.destination);o.start();o.stop(audioContext.currentTime+duration)}
-$('#sound-toggle').addEventListener('click',()=>{soundOn=!soundOn;const film=$('#intro video');if(film)film.muted=!soundOn;$('#sound-toggle').setAttribute('aria-pressed',soundOn);$('#sound-label').textContent=soundOn?'Sound on':'Sound off';sound(230)});document.querySelector('.dock').addEventListener('click',()=>sound(180,.14));
-let introCleanup, introTimer, introToken=0;
-function stopIntro(){introToken++;clearTimeout(introTimer);introCleanup?.();introCleanup=null;$('#intro').hidden=true;$('#intro').classList.remove('name-visible','exiting');$('#intro').setAttribute('aria-hidden','true')}
-async function playIntro(){stopIntro();if(reduced){toast('Reduced motion is enabled. Enjoy the still scene.');return}const token=introToken;$('.intro-progress>span').style.width='0%';try{const module=await import('./scene.js');if(token!==introToken)return;$('#intro').hidden=false;$('#intro').setAttribute('aria-hidden','false');introCleanup=await module.play($('#intro-canvas'),{soundEnabled:soundOn,progress:p=>$('.intro-progress>span').style.width=p*100+'%',impact:()=>{sound(65,.5);$('#intro').classList.add('name-visible')},done:()=>{$('#intro').classList.add('exiting');introTimer=setTimeout(stopIntro,650)}});if(token!==introToken){introCleanup?.();return}}catch(e){stopIntro();console.warn('Cinematic unavailable; static experience active.',e)}}
-$('#replay-intro').addEventListener('click',playIntro);$('#skip-intro').addEventListener('click',stopIntro);route();
-try{if(currentRoute==='home'&&!sessionStorage.getItem('vb-drift-film-v1')){sessionStorage.setItem('vb-drift-film-v1','1');setTimeout(playIntro,500)}}catch{}
-if(!reduced){const world=$('.world-image');window.addEventListener('pointermove',e=>{if(currentRoute==='home'&&e.pointerType!=='touch')world.style.transform=`scale(1.025) translate(${(e.clientX/innerWidth-.5)*-7}px,${(e.clientY/innerHeight-.5)*-5}px)`},{passive:true})}
+$('#sound-toggle').addEventListener('click',()=>{soundOn=!soundOn;$('#sound-toggle').setAttribute('aria-pressed',soundOn);$('#sound-label').textContent=soundOn?'Sound on':'Sound off';sound(230)});document.querySelector('.dock').addEventListener('click',()=>sound(180,.14));
+
+route();
