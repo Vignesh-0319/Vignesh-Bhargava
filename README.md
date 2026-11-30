@@ -2,7 +2,7 @@
 
 A complete, static developer portfolio with a cinematic garage introduction, five project case studies, eleven credential entries, an about page, and contact links.
 
-## Run locally
+## Run locally 
 
 ```sh
 python3 -m http.server 4317 --directory dist
