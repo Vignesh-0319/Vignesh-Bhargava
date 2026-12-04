@@ -1,6 +1,6 @@
 # Vignesh Bhargava — Midnight Studio
 
-A complete, static developer portfolio with a cinematic garage introduction, five project case studies, eleven credential entries, an about page, and contact links.
+A complete, static developer portfolio with a cinematic garage introduction, six project case studies, thirteen credential entries, an about page, and contact links.
 
 ## Run locally 
 
@@ -18,8 +18,8 @@ Open http://localhost:4317. No build step or backend is required. All visual ass
 - Intro plays once per session and has replay and skip controls. Reduced-motion users receive the static experience.
 - Audio is opt-in. No microphone, tracking, analytics, or external scripts are used.
 - Filters, credential search, issuer selection, empty states, native accessible dialogs, direct case-study URLs, and email copying work client-side.
-- Oracle certificates include local files. Other entries link to the owner's LinkedIn credentials; missing certificate evidence is not fabricated.
-- Project illustrations are labeled interface recreations. Prototype limitations are disclosed in each case study.
+- Oracle and FutureSkills Prime certificates include local PDFs. Other entries link to the owner's LinkedIn credentials.
+- Project illustrations are labeled interface recreations. Foody includes screenshots from the app. Prototype limitations are disclosed in each case study.
 
 ## Deployment
 

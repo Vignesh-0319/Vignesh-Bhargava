@@ -212,3 +212,21 @@ dialog[open]::backdrop { animation: backdrop-in .44s ease-out both; }
   .page-flare, #atmosphere { display: none; }
   .world-light { transform: none; }
 }
+
+.art-foody {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(10px, 3vw, 28px);
+  padding: 16px;
+  background: radial-gradient(ellipse at 50% 90%, #715138, #211912 80%);
+}
+
+.art-foody img {
+  width: auto;
+  height: 100%;
+  max-width: 46%;
+  object-fit: contain;
+  border-radius: 12px;
+  box-shadow: 0 10px 26px #0006;
+}
