@@ -1,6 +1,6 @@
 # Vignesh Bhargava — Midnight Studio
 
-A complete, static developer portfolio with a cinematic garage introduction, six project case studies, thirteen credential entries, an about page, and contact links.
+A complete, static developer portfolio with a cinematic garage introduction, seven project case studies, thirteen credential entries, an about page, and contact links.
 
 ## Run locally 
 

@@ -230,3 +230,71 @@ dialog[open]::backdrop { animation: backdrop-in .44s ease-out both; }
   border-radius: 12px;
   box-shadow: 0 10px 26px #0006;
 }
+
+/* Forge's skill picker, shown as a non-interactive preview. */
+.art-forge {
+  display: grid;
+  place-items: center;
+  color: #fff4e8;
+  background:
+    linear-gradient(#ffdfbd14 1px, transparent 1px) center / 24px 24px,
+    linear-gradient(90deg, #ffdfbd14 1px, transparent 1px) center / 24px 24px,
+    radial-gradient(ellipse at 48% 54%, #af572b, #542915 75%, #351b12);
+}
+.forge-heading {
+  position: absolute;
+  inset: 14px 20px auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font: 11px var(--mono);
+}
+.forge-heading strong {
+  font: 800 25px/1 var(--font);
+  letter-spacing: -1.4px;
+}
+.forge-heading strong span { color: #ff9249; }
+.forge-keys {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+  width: min(74%, 312px);
+  height: 54%;
+  transform: translateY(5px) rotate(-9deg);
+  transition: transform .4s;
+}
+.forge-keys > span {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid #fff8ea99;
+  border-radius: 12px;
+  color: #321b10;
+  background: linear-gradient(140deg, #fff9ee, #dfc4b1);
+  box-shadow: 0 6px #957663, 0 12px 16px #240e0aac;
+  font: 600 12px var(--mono);
+}
+.forge-keys > span:first-child {
+  background: linear-gradient(140deg, #ffc083, #ed7d37);
+  box-shadow: 0 4px #a54620, 0 10px 14px #240e0a99;
+  transform: translateY(2px);
+}
+.forge-keys b { font: 500 20px/1 var(--mono); }
+.forge-keys svg {
+  width: 22px;
+  height: 22px;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.6;
+  fill: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .project-open:is(:hover, :focus-visible) .forge-keys { transform: rotate(-5deg); }
+}
+@media (min-width: 641px) and (max-width: 1000px) {
+  .projects-grid:has(.art-forge) .project-card:last-child:nth-child(even) { grid-column: span 3; }
+  .projects-grid:has(.art-forge) .project-card.featured:last-child:nth-child(even) .project-art { height: 280px; }
+}

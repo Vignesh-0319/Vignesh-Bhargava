@@ -3,6 +3,17 @@ const github = 'https://github.com/Vignesh-0319/';
 const linkedin = 'https://www.linkedin.com/in/vignesh-bhargava2006/';
 const projects = [
  {
+  id:'forge',name:'Forge',category:'backend',label:'FULL STACK / TEAM MATCHING',
+  tagline:'Find a hackathon team that needs your skills.',
+  stack:['Next.js','TypeScript','Supabase','PostgreSQL','pgvector'],
+  summary:'Forge helps students find teammates for hackathons and side projects. We built it as a team of two and reached 100+ registered users.',
+  problem:'A team might list React, Python and Figma even if it already has two frontend developers. How can a student tell which skills the team still needs?',
+  implementation:'I built tools for finding and applying to teams. My matching algorithm ranks potential teammates by the skills the team still needs, their experience and their availability.',
+  learning:'I learned to recalculate matches as people join. Once a team has a frontend developer, a designer might be the best fit for its last spot.',
+  status:'Our two-person team placed in the top 35 out of 1,200+ teams at CodeSprint 2026.',
+  url:'https://github.com/gauravu82274927/Forge',live:'https://www.teamforge.page/'
+ },
+ {
   id:'swiftride',name:'SwiftRide',category:'backend',label:'FULL STACK / REAL-TIME SYSTEMS',
   tagline:'Book a ride and follow it in real time.',
   stack:['React','TanStack Start','Express','MongoDB','Socket.IO','JWT'],
@@ -53,6 +64,13 @@ function art(id){
  }
  const label='<span class="preview-note">INTERFACE RECREATION</span>';
  const contents={
+ forge:`<div class="forge-heading"><strong>Forge<span>.</span></strong><span>team-finder</span></div>
+  <div class="forge-keys">
+   <span><b>{ }</b>Frontend</span>
+   <span><b>&gt;_</b>Backend</span>
+   <span><svg viewBox="0 0 24 24"><path d="m3 3 15 4 3 8-6 6-8-3zM3 3l8 8m2 8 6-6"/><circle cx="12" cy="12" r="2"/></svg>Design</span>
+   <span><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></svg>AI / ML</span>
+  </div>`,
  swiftride:'<div class="map-pattern"></div><div class="map-park"></div><div class="map-route"></div><span class="map-pin start"></span><span class="map-pin end"></span><span class="map-car">↗</span><span class="project-art-label">SWIFTRIDE</span><div class="ride-card"><div class="ride-mark">SwiftRide <span>●</span></div><h3>Your next move.</h3><p class="ride-location">○ Campus → City centre</p><div class="ride-fare"><span>YOUR RIDE</span><b>Let’s go ↗</b></div></div>',
  plantnotes:'<div class="plant-blob"></div><div class="plant-word">Plant<br>Notes<span>ROOM TO GROW.</span></div><div class="phone"><div class="phone-time">9:41</div><div class="phone-title">My garden 🌱</div><div class="phone-sub">A little care goes a long way.</div><div class="plant-summary"><div><b>06</b>plants</div><div><b>02</b>need water</div></div><div class="plant-item"><span class="leaf-icon">☘</span><div>Monstera<small>Living room</small></div></div><div class="plant-item"><span class="leaf-icon">♧</span><div>Fiddle leaf fig<small>Bedroom</small></div></div><div class="plant-water">Watering, made simple.</div></div>',
  speakup:'<div class="speak-circle"></div><div class="speak-label">SpeakUp<small>YOUR VOICE. YOUR PACE.</small></div><div class="waveform">'+Array.from({length:30},(_,i)=>'<i style="--h:'+(14+Math.abs(Math.sin(i*2.1))*58)+'px;--d:'+i*.08+'s"></i>').join('')+'</div><span class="speak-button">●</span>',
@@ -61,7 +79,7 @@ function art(id){
  return '<div class="project-art art-'+id+'" aria-hidden="true">'+contents[id]+label+'</div>';
 }
 function renderProjects(filter='all'){
- $('#projects-grid').innerHTML=projects.filter(p=>filter==='all'||p.category===filter).map((p,i)=>`<article class="project-card ${['swiftride','foody'].includes(p.id)?'featured':''}"><a href="#projects/${p.id}" class="project-open" aria-label="Explore ${p.name} case study">${art(p.id)}<div class="project-info"><div><p class="project-category">${p.label}</p><h2>${p.name}<span>↗</span></h2><p>${p.tagline}</p></div><span class="project-index">0${projects.indexOf(p)+1}</span></div></a></article>`).join('');
+ $('#projects-grid').innerHTML=projects.filter(p=>filter==='all'||p.category===filter).map((p,i)=>`<article class="project-card ${['forge','swiftride','foody'].includes(p.id)||(filter==='all'&&p.id==='plantnotes')?'featured':''}"><a href="#projects/${p.id}" class="project-open" aria-label="Explore ${p.name} case study">${art(p.id)}<div class="project-info"><div><p class="project-category">${p.label}</p><h2>${p.name}<span>↗</span></h2><p>${p.tagline}</p></div><span class="project-index">0${projects.indexOf(p)+1}</span></div></a></article>`).join('');
 }
 document.querySelectorAll('[data-project-filter]').forEach(button => {
  button.addEventListener('click', () => {
